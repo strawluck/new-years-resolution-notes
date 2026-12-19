@@ -155,3 +155,9 @@ Ideas for future versions are in [LATER.md](LATER.md), including:
 - Signing the app so the first-open warnings go away
 - A version for Intel Macs
 - Automatic updates
+
+---
+
+<p align="center">
+  <a href="https://github.com/strawluck/new-years-resolution-notes/releases"><img src="https://img.shields.io/github/downloads/strawluck/new-years-resolution-notes/total?label=downloads&color=d9534f" alt="Total downloads"></a>
+</p>
