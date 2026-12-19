@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Three looks for My New Year's Resolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Instrument+Sans:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Abril+Fatface&family=Space+Mono:wght@700&family=Permanent+Marker&display=swap" />
+<style>
+:root {
+  --page: oklch(97% 0.004 250);
+  --label: oklch(35% 0.02 260);
+  --muted: oklch(52% 0.02 260);
+
+  --night: oklch(19% 0.045 268);
+  --night-2: oklch(25% 0.05 268);
+  --lamp: oklch(88% 0.09 80);
+  --sheet: oklch(98.5% 0.01 88);
+  --ink: oklch(31% 0.085 265);
+  --rule: oklch(84% 0.045 235);
+  --margin: oklch(68% 0.13 22);
+  --gold: oklch(80% 0.14 82);
+  --gold-2: oklch(68% 0.14 70);
+
+  --kraft: oklch(72% 0.06 70);
+  --kraft-2: oklch(66% 0.065 65);
+  --polaroid: oklch(98% 0.004 90);
+  --cut-a: oklch(25% 0.02 260);
+  --cut-b: oklch(62% 0.17 25);
+  --cut-c: oklch(90% 0.12 95);
+  --cut-d: oklch(55% 0.12 250);
+  --cut-e: oklch(97% 0.005 90);
+  --sticker-pink: oklch(78% 0.13 350);
+  --sticker-mint: oklch(85% 0.09 165);
+  --sticker-yellow: oklch(90% 0.15 98);
+
+  --riso-paper: oklch(96% 0.012 90);
+  --riso-pink: oklch(68% 0.25 355);
+  --riso-blue: oklch(48% 0.19 262);
+  --riso-yellow: oklch(90% 0.17 100);
+
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.12 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--page); font-family: "Instrument Sans", system-ui, sans-serif; color: var(--label); }
+.wrap { max-width: 1440px; margin-inline: auto; padding: 40px 32px 64px; }
+.intro { margin: 0 0 28px; font-size: 15px; color: var(--muted); }
+.intro strong { color: var(--label); font-weight: 500; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+@media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; } }
+figure { margin: 0; }
+figcaption { margin-top: 14px; font-size: 15px; }
+figcaption b { font-weight: 500; color: var(--label); }
+figcaption span { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.scene { position: relative; height: 640px; border-radius: 14px; overflow: hidden; isolation: isolate; }
+.goals { list-style: none; margin: 0; padding: 0; }
+
+/* ---------- 1. midnight desk ---------- */
+.midnight { background: var(--night); cursor: default; }
+.midnight::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(260px 260px at var(--lx, 50%) var(--ly, 38%), color-mix(in oklab, var(--lamp) 34%, transparent), transparent 70%), var(--grain);
+  transition: background-position 0.1s;
+}
+.clock { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; font-family: "Space Mono", monospace; font-size: 22px; color: var(--sheet); }
+.clock i { font-style: normal; display: grid; place-items: center; width: 30px; height: 40px; background: var(--night-2); border-radius: 4px; position: relative; }
+.clock i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--night); }
+.clock .sep { width: auto; background: none; color: var(--gold); }
+.clock-label { position: absolute; top: 70px; left: 0; right: 0; text-align: center; font-family: "Kalam"; font-weight: 300; color: color-mix(in oklab, var(--lamp) 70%, transparent); font-size: 15px; }
+.m-sheet {
+  position: absolute; left: 50%; top: 108px; width: 300px; height: 400px; transform: translateX(-50%) rotate(-1.4deg);
+  background: var(--grain), linear-gradient(to right, transparent 46px, color-mix(in oklab, var(--margin) 70%, transparent) 46px 47.5px, transparent 47.5px), var(--sheet);
+  border-radius: 2px;
+  box-shadow: 0 30px 60px -10px oklch(5% 0.02 268 / 0.7), 0 0 0 1px oklch(5% 0.02 268 / 0.2);
+  padding: 34px 18px 0 60px;
+}
+.m-sheet h3 { margin: 0 0 10px; font-family: "Kalam"; font-weight: 700; color: var(--ink); font-size: 24px; line-height: 1.05; }
+.m-sheet .goals { background: repeating-linear-gradient(transparent 0 29px, var(--rule) 29px 30px); margin-left: -60px; padding-left: 60px; margin-right: -18px; height: 300px; }
+.m-sheet li { font-family: "Kalam"; color: var(--ink); font-size: 16px; line-height: 30px; position: relative; }
+.m-sheet li::before { content: ""; position: absolute; left: -32px; top: 8px; width: 13px; height: 13px; border: 1.5px solid color-mix(in oklab, var(--ink) 55%, transparent); border-radius: 50%; }
+.m-sheet li.done { text-decoration: line-through; text-decoration-thickness: 2px; color: color-mix(in oklab, var(--ink) 75%, transparent); }
+.m-star { position: absolute; top: 96px; right: 70px; width: 44px; transform: rotate(14deg); filter: drop-shadow(0 3px 4px oklch(5% 0.02 268 / 0.5)); }
+.m-glass { position: absolute; bottom: 54px; right: 44px; width: 64px; }
+.m-glass path { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m-confetti i { position: absolute; width: 8px; height: 4px; background: var(--gold); border-radius: 1px; opacity: 0.9; }
+.m-confetti i:nth-child(odd) { background: var(--lamp); width: 5px; height: 5px; border-radius: 50%; }
+.m-caption { position: absolute; bottom: 64px; left: 0; right: 0; text-align: center; font-family: "Kalam"; font-weight: 300; font-size: 19px; color: color-mix(in oklab, var(--sheet) 75%, transparent); }
+
+/* ---------- 2. scrapbook ---------- */
+.scrap { background: var(--grain), var(--grain), var(--kraft); }
+.s-title { position: absolute; top: 26px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 2px; padding: 0 22px; }
+.s-title span { display: inline-block; padding: 2px 6px 0; font-size: 26px; line-height: 1.1; box-shadow: 1px 2px 0 oklch(30% 0.04 60 / 0.35); }
+.s-title .gap { width: 10px; box-shadow: none; padding: 0; }
+.s-sheet {
+  position: absolute; left: 36px; top: 132px; width: 270px; height: 340px; transform: rotate(-2deg);
+  background: var(--grain), repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px), var(--sheet);
+  padding: 24px 16px 0 22px; box-shadow: 0 6px 14px -4px oklch(30% 0.05 60 / 0.45);
+  clip-path: polygon(0 2%, 8% 0, 22% 1.5%, 40% 0, 60% 1.8%, 78% 0, 92% 1.5%, 100% 0, 100% 100%, 0 100%);
+}
+.s-sheet li { font-family: "Kalam"; color: var(--ink); font-size: 16px; line-height: 28px; }
+.s-sheet li.done { text-decoration: line-through; text-decoration-thickness: 2px; }
+.s-sheet mark { background: linear-gradient(transparent 35%, color-mix(in oklab, var(--sticker-yellow) 85%, transparent) 35% 85%, transparent 85%); color: inherit; }
+.polaroid { position: absolute; right: 26px; top: 150px; width: 128px; padding: 8px 8px 30px; background: var(--polaroid); transform: rotate(7deg); box-shadow: 0 6px 14px -4px oklch(30% 0.05 60 / 0.45); z-index: 2; }
+.polaroid .pic { height: 112px; background: radial-gradient(circle at 30% 30%, var(--cut-c) 0 10%, transparent 11%), radial-gradient(circle at 70% 55%, var(--cut-b) 0 8%, transparent 9%), radial-gradient(circle at 45% 75%, var(--sticker-mint) 0 7%, transparent 8%), var(--cut-a); }
+.polaroid p { margin: 6px 0 0; text-align: center; font-family: "Permanent Marker"; color: var(--ink); font-size: 16px; }
+.s-tape { position: absolute; width: 74px; height: 22px; background: color-mix(in oklab, var(--sticker-pink) 70%, transparent); z-index: 3; }
+.tray { position: absolute; left: 16px; right: 16px; bottom: 16px; height: 110px; border-radius: 10px; background: color-mix(in oklab, var(--polaroid) 92%, transparent); display: flex; align-items: center; justify-content: space-around; padding: 0 8px; }
+.tray-label { position: absolute; top: -24px; left: 6px; font-family: "Kalam"; font-size: 14px; color: oklch(28% 0.04 60); }
+.sticker { width: 56px; height: 56px; cursor: grab; touch-action: none; user-select: none; position: relative; z-index: 4; }
+.sticker:active { cursor: grabbing; }
+.sticker svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px oklch(30% 0.05 60 / 0.35)); pointer-events: none; }
+.sticker.word { width: auto; height: auto; padding: 6px 10px; font-family: "Permanent Marker"; font-size: 14px; color: var(--cut-e); background: var(--cut-b); border: 3px solid var(--cut-e); border-radius: 8px; transform: rotate(-6deg); box-shadow: 0 2px 3px oklch(30% 0.05 60 / 0.35); }
+.placed { position: absolute; z-index: 5; }
+
+/* ---------- 3. risograph ---------- */
+.riso { background: var(--grain), var(--riso-paper); }
+.riso::before { content: ""; position: absolute; right: -60px; top: -40px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, var(--riso-yellow) 1.6px, transparent 2px) 0 0 / 7px 7px; mix-blend-mode: multiply; z-index: -1; }
+.riso::after { content: ""; position: absolute; left: -80px; bottom: -70px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, var(--riso-pink) 1.4px, transparent 1.9px) 0 0 / 6px 6px; mix-blend-mode: multiply; opacity: 0.8; z-index: -1; }
+.r-title { position: absolute; top: 26px; left: 26px; right: 26px; font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 54px; line-height: 0.88; letter-spacing: -0.03em; color: var(--riso-blue); text-shadow: 4px 3px 0 color-mix(in oklab, var(--riso-pink) 85%, transparent); mix-blend-mode: multiply; margin: 0; }
+.r-year { position: absolute; top: 160px; right: 30px; font-family: "Space Mono"; font-size: 14px; color: var(--riso-paper); background: var(--riso-pink); padding: 6px 10px; transform: rotate(6deg); }
+.r-card { position: absolute; left: 26px; right: 26px; top: 238px; padding: 20px 20px 18px; background: color-mix(in oklab, var(--riso-paper) 70%, transparent); border: 2.5px solid var(--riso-blue); box-shadow: 7px 7px 0 color-mix(in oklab, var(--riso-pink) 85%, transparent); }
+.r-card li { display: flex; gap: 12px; align-items: baseline; font-family: "Kalam"; font-size: 18px; color: var(--riso-blue); line-height: 1.35; padding: 6px 0; border-bottom: 2px dashed color-mix(in oklab, var(--riso-blue) 35%, transparent); }
+.r-card li:last-child { border-bottom: 0; }
+.r-card li b { font-family: "Space Mono"; font-size: 13px; color: var(--riso-pink); flex: none; }
+.r-card li.done span { text-decoration: line-through; text-decoration-color: var(--riso-pink); text-decoration-thickness: 3px; }
+.r-burst { position: absolute; right: 18px; bottom: 34px; width: 120px; height: 120px; display: grid; place-items: center; transform: rotate(-10deg); }
+.r-burst svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r-burst svg path { fill: var(--riso-yellow); mix-blend-mode: multiply; }
+.r-burst p { position: relative; margin: 0; text-align: center; font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 17px; line-height: 0.95; color: var(--riso-blue); }
+.r-foot { position: absolute; left: 26px; bottom: 40px; font-family: "Space Mono"; font-size: 12px; color: var(--riso-blue); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="intro"><strong>Three looks for My New Year's Resolution.</strong> Move your mouse over the midnight desk, and drag stickers from the tray onto the scrapbook page.</p>
+
+  <div class="grid">
+    <!-- 1. midnight desk -->
+    <figure>
+      <div class="scene midnight" id="midnight">
+        <div class="clock" aria-label="Countdown"><i>0</i><i>0</i><i class="sep">:</i><i>0</i><i>0</i><i class="sep">:</i><i id="s1">1</i><i id="s2">2</i></div>
+        <p class="clock-label">until midnight</p>
+        <div class="m-confetti" aria-hidden="true">
+          <i style="left:8%;top:22%;transform:rotate(30deg)"></i><i style="left:14%;top:58%"></i><i style="left:6%;top:80%;transform:rotate(-50deg)"></i>
+          <i style="right:8%;top:30%;transform:rotate(60deg)"></i><i style="right:12%;top:64%"></i><i style="right:5%;top:12%;transform:rotate(-20deg)"></i>
+          <i style="left:20%;top:12%"></i><i style="right:22%;top:90%;transform:rotate(15deg)"></i>
+        </div>
+        <div class="m-sheet">
+          <h3>My New Year's Resolution</h3>
+          <ul class="goals">
+            <li class="done">Run a half marathon</li>
+            <li>Read 24 books this year</li>
+            <li>Call grandma every Sunday</li>
+            <li>Learn to cook 10 dishes</li>
+          </ul>
+        </div>
+        <svg class="m-star" viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="oklch(92% 0.1 95)"/><stop offset=".5" stop-color="oklch(72% 0.15 72)"/><stop offset="1" stop-color="oklch(86% 0.12 90)"/></linearGradient></defs><path d="M30 4 L37 22 L56 23 L41 35 L46 54 L30 44 L14 54 L19 35 L4 23 L23 22 Z" fill="url(#g1)" stroke-linejoin="round"/></svg>
+        <svg class="m-glass" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 10 L26 10 L25 26 C24 31 16 31 15 26 Z M20 30 L20 50 M13 51 L27 51"/><path d="M38 12 L50 11 L50.5 27 C50 32 42 32.5 41 28 Z M46 31 L47 50 M40 51 L54 50"/><path d="M32 6 L32 2 M36 8 L39 5 M28 8 L25 5"/></svg>
+        <p class="m-caption">a page for the year ahead</p>
+      </div>
+      <figcaption><b>1. Midnight desk</b><span>11:59 pm on New Year's Eve. A warm lamp follows your cursor and the gold catches the light.</span></figcaption>
+    </figure>
+
+    <!-- 2. scrapbook -->
+    <figure>
+      <div class="scene scrap" id="scrap">
+        <div class="s-title" aria-label="My New Year's Resolution" id="cutout"></div>
+        <span class="s-tape" style="left:118px;top:122px;transform:rotate(-8deg)"></span>
+        <div class="s-sheet">
+          <ul class="goals">
+            <li class="done">Run a half marathon</li>
+            <li><mark>Read 24 books this year</mark></li>
+            <li>Call grandma every Sunday</li>
+            <li>Learn to cook 10 dishes</li>
+          </ul>
+        </div>
+        <div class="polaroid"><div class="pic"></div><p>2027!!</p></div>
+        <span class="s-tape" style="right:58px;top:140px;transform:rotate(14deg);background:color-mix(in oklab, var(--sticker-mint) 75%, transparent)"></span>
+
+        <div class="tray">
+          <span class="tray-label">drag a sticker onto your page</span>
+          <div class="sticker" data-sticker><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="oklch(85% 0.01 250)"/><g stroke="oklch(65% 0.02 250)" stroke-width="1.2" fill="none"><path d="M6 30 H54 M10 18 H50 M10 42 H50 M30 6 V54 M18 9 C14 20 14 40 18 51 M42 9 C46 20 46 40 42 51"/></g><circle cx="22" cy="20" r="4" fill="oklch(99% 0 0)"/></svg></div>
+          <div class="sticker" data-sticker><svg viewBox="0 0 60 60"><path d="M34 4 L12 34 L28 34 L24 56 L48 24 L32 24 Z" fill="oklch(90% 0.15 98)" stroke="oklch(25% 0.02 260)" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+          <div class="sticker word" data-sticker>no excuses</div>
+          <div class="sticker" data-sticker><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="oklch(78% 0.13 350)" stroke="oklch(25% 0.02 260)" stroke-width="2.5"/><circle cx="22" cy="25" r="3" fill="oklch(25% 0.02 260)"/><circle cx="38" cy="25" r="3" fill="oklch(25% 0.02 260)"/><path d="M19 36 C24 44 36 44 41 36" fill="none" stroke="oklch(25% 0.02 260)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+          <div class="sticker" data-sticker><svg viewBox="0 0 60 60"><path d="M30 4 C32 4 36 19 38 21 C40 23 56 22 56 24 C56 26 44 34 43 37 C42 40 48 54 46 55 C44 56 33 47 30 47 C27 47 16 56 14 55 C12 54 18 40 17 37 C16 34 4 26 4 24 C4 22 20 23 22 21 C24 19 28 4 30 4 Z" fill="oklch(85% 0.09 165)" stroke="oklch(25% 0.02 260)" stroke-width="2.5"/></svg></div>
+        </div>
+      </div>
+      <figcaption><b>2. Scrapbook</b><span>A cut-out title that reshuffles every visit, a polaroid, and stickers you place yourself.</span></figcaption>
+    </figure>
+
+    <!-- 3. risograph -->
+    <figure>
+      <div class="scene riso">
+        <h3 class="r-title">My New Year's Resolution</h3>
+        <span class="r-year">2027 ed.</span>
+        <div class="r-card">
+          <ul class="goals">
+            <li class="done"><b>01</b><span>Run a half marathon</span></li>
+            <li><b>02</b><span>Read 24 books this year</span></li>
+            <li><b>03</b><span>Call grandma every Sunday</span></li>
+            <li><b>04</b><span>Learn to cook 10 dishes</span></li>
+          </ul>
+        </div>
+        <div class="r-burst" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><path d="M50 0 L58 18 L77 8 L74 29 L95 30 L82 46 L100 58 L80 66 L88 86 L67 82 L60 100 L48 85 L33 98 L31 78 L10 80 L20 62 L2 50 L20 40 L10 20 L31 24 L36 4 L46 18 Z"/></svg>
+          <p>1 of 4<br/>kept!</p>
+        </div>
+        <p class="r-foot">printed for one. keep it.</p>
+      </div>
+      <figcaption><b>3. Risograph poster</b><span>Two-ink print with grain and off-register color. Loud and very current.</span></figcaption>
+    </figure>
+  </div>
+</main>
+
+<script>
+  // midnight: lamp follows the cursor
+  const mid = document.getElementById('midnight');
+  mid.addEventListener('pointermove', (e) => {
+    const r = mid.getBoundingClientRect();
+    mid.style.setProperty('--lx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    mid.style.setProperty('--ly', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  });
+  // countdown ticks
+  let sec = 12;
+  setInterval(() => {
+    sec = sec <= 0 ? 59 : sec - 1;
+    document.getElementById('s1').textContent = Math.floor(sec / 10);
+    document.getElementById('s2').textContent = sec % 10;
+  }, 1000);
+
+  // scrapbook: cut-out letters, reshuffled each load
+  const looks = [
+    ['var(--cut-a)', 'var(--cut-e)', 'Abril Fatface'],
+    ['var(--cut-b)', 'var(--cut-e)', 'Bricolage Grotesque'],
+    ['var(--cut-c)', 'var(--cut-a)', 'Permanent Marker'],
+    ['var(--cut-e)', 'var(--cut-a)', 'Space Mono'],
+    ['var(--cut-d)', 'var(--cut-e)', 'Abril Fatface'],
+    ['var(--cut-e)', 'var(--cut-b)', 'Bricolage Grotesque'],
+  ];
+  const title = document.getElementById('cutout');
+  for (const ch of "My New Year's Resolution") {
+    const s = document.createElement('span');
+    if (ch === ' ') { s.className = 'gap'; title.appendChild(s); continue; }
+    const [bg, fg, font] = looks[Math.floor(Math.random() * looks.length)];
+    s.textContent = ch;
+    s.setAttribute('aria-hidden', 'true');
+    s.style.cssText = `background:${bg};color:${fg};font-family:'${font}';transform:rotate(${(Math.random() * 14 - 7).toFixed(1)}deg) translateY(${(Math.random() * 6 - 3).toFixed(1)}px)`;
+    title.appendChild(s);
+  }
+
+  // scrapbook: drag stickers out of the tray (a copy stays in the tray)
+  const scene = document.getElementById('scrap');
+  document.querySelectorAll('[data-sticker]').forEach((src) => {
+    src.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const sr = scene.getBoundingClientRect();
+      const r = src.getBoundingClientRect();
+      const el = src.cloneNode(true);
+      el.removeAttribute('data-sticker');
+      el.classList.add('placed');
+      const rot = (Math.random() * 30 - 15).toFixed(0);
+      el.style.left = r.left - sr.left + 'px';
+      el.style.top = r.top - sr.top + 'px';
+      el.style.transform = `rotate(${rot}deg) scale(1.08)`;
+      scene.appendChild(el);
+      const dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const move = (ev) => {
+        el.style.left = ev.clientX - sr.left - dx + 'px';
+        el.style.top = ev.clientY - sr.top - dy + 'px';
+      };
+      const up = () => {
+        el.style.transform = `rotate(${rot}deg)`;
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+  });
+</script>
+</body>
+</html>

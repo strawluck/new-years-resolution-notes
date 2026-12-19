@@ -1,0 +1,31 @@
+# My New Year's Resolution
+
+A little notebook page that floats on your desktop all year. Write your resolutions on the lines, strike them off with a pen when you're done, and get a "Done." stamp when every one is checked.
+
+## Download
+
+Coming soon on the [Releases](../../releases) page: a Mac version first (Apple chips, M1 or newer), with Windows on the way.
+
+The app isn't signed by Apple yet, so the first time you open it macOS will say it can't verify the developer. Go to System Settings → Privacy & Security and click **Open Anyway**.
+
+## What it does
+
+- Type a goal on the next empty line and press Enter.
+- Click the circle to check it off. A hand-drawn line strikes it through.
+- Erase a goal with the × and bring it back with undo.
+- Click the title to rename the page.
+- Right-click the note to keep it on top, open it when you log in, or save it as a picture.
+
+Everything stays on your computer. Nothing is sent anywhere.
+
+## Run it yourself
+
+```bash
+cd app
+npm install
+npm run dev            # the web page at http://localhost:5173
+npm run desktop        # the floating desktop note
+npm run desktop:build  # build the Mac app and .dmg into app/release
+```
+
+Built with React, Vite and Electron.

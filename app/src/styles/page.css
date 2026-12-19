@@ -1,0 +1,922 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: custom
+ * paper: oklch(18.5% 0.045 268) · accent: oklch(31% 0.085 265) · display: Kalam · body: Instrument Sans
+ * nav: none, the page is the whole screen · signature: a torn notebook page under a desk lamp at 11:59 pm, with a flip-clock countdown · states: empty, full, all-done, undo
+ * axes: midnight-desk/handwritten/ink-blue · posture: centred object with a handwritten caption · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: R, the glow moves constantly, so it draws at a third of the resolution, runs on damped springs and holds still under reduced motion */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root {
+  --line: 38px;
+  --margin-x: 76px;
+  --sheet-w: 620px;
+  --goal-size: 1.45rem;
+  --ink-drop: 7px;
+  --wave-blur: 24px;
+  --shade-size: 4000px;
+
+  --color-night-2: oklch(25% 0.05 268);
+  --color-night-3: oklch(31% 0.05 268);
+  --color-lamp: oklch(88% 0.09 80);
+  --color-gold: oklch(80% 0.14 82);
+  --color-caption: oklch(87% 0.035 85);
+  --color-glow-lamp: oklch(86% 0.08 80);
+  --color-glow-gold: oklch(74% 0.12 75);
+  --color-glow-blue: oklch(55% 0.11 255);
+  --color-caption-2: oklch(72% 0.04 80);
+  --shadow-slip: drop-shadow(0 1px 1px oklch(25% 0.04 260 / 0.28)) drop-shadow(0 6px 12px oklch(25% 0.04 260 / 0.28));
+  --shadow-desktop: 0 1px 2px oklch(10% 0.02 260 / 0.22), 0 10px 24px -6px oklch(10% 0.02 260 / 0.38);
+  --color-hole: color-mix(in oklab, var(--color-ink) 24%, var(--color-paper-2));
+  --shadow-night: 0 2px 3px oklch(8% 0.03 268 / 0.5), 0 30px 60px -12px oklch(6% 0.03 268 / 0.75);
+  --grain-light: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --color-tape: oklch(86% 0.07 160);
+  --color-tape-stripe: oklch(97% 0.02 160);
+  --color-foil-a: oklch(90% 0.11 95);
+  --color-foil-b: oklch(76% 0.15 75);
+  --color-foil-c: oklch(86% 0.12 90);
+  --color-postage: oklch(52% 0.12 252);
+  --color-postage-ink: oklch(98% 0.01 250);
+  --color-postage-edge: oklch(99% 0.004 90);
+  --color-confetti-1: oklch(80% 0.14 82);
+  --color-confetti-2: oklch(88% 0.09 80);
+  --color-confetti-3: oklch(72% 0.13 70);
+  --color-confetti-4: oklch(93% 0.05 90);
+  --shadow-sticker: drop-shadow(0 1px 1px oklch(30% 0.04 70 / 0.3)) drop-shadow(0 3px 5px oklch(30% 0.04 70 / 0.18));
+  --shadow-prop: 0 1px 2px oklch(30% 0.03 260 / 0.18), 0 4px 10px -2px oklch(30% 0.03 260 / 0.16);
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--color-paper);
+  background-image: var(--grain-light);
+  color: var(--color-caption);
+}
+
+/* ---------- night light: a soft glow that trails the cursor (drawn by JS on the canvas) ---------- */
+
+.night-light {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(var(--wave-blur));
+}
+
+/* the lamp's light on the paper: warm where it falls, shadowed at the far edges */
+.sheet-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--shade-size);
+  height: var(--shade-size);
+  margin: calc(var(--shade-size) / -2) 0 0 calc(var(--shade-size) / -2);
+  background: radial-gradient(circle closest-side, color-mix(in oklab, var(--color-lamp) 18%, transparent), color-mix(in oklab, var(--color-lamp) 8%, transparent) 6%, transparent 13.5%, color-mix(in oklab, var(--color-paper) 5%, transparent) 20%, color-mix(in oklab, var(--color-paper) 12%, transparent) 29%, color-mix(in oklab, var(--color-paper) 18%, transparent) 45%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* ---------- flip clock ---------- */
+
+.clock {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  margin: 0 auto var(--space-xl);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.flip-group { display: grid; justify-items: center; gap: var(--space-2xs); }
+.flip-pair { display: flex; gap: var(--space-3xs); }
+
+.flip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 42px;
+  border-radius: 5px;
+  background: var(--color-night-2);
+  color: var(--color-paper-2);
+  font-size: 1.4rem;
+  font-weight: 500;
+  perspective: 160px;
+  overflow: hidden;
+}
+
+.flip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--color-paper);
+}
+
+.flip-face {
+  display: block;
+  animation: flip-in 420ms cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  transform-origin: 50% 50%;
+}
+
+@keyframes flip-in {
+  from { transform: rotateX(88deg); opacity: 0.2; }
+  to { transform: rotateX(0); opacity: 1; }
+}
+
+.flip-sep { padding-top: var(--space-xs); color: var(--color-gold); font-size: 1.3rem; font-weight: 500; }
+.flip-label { font-size: var(--text-xs); color: var(--color-caption-2); }
+
+.desk {
+  position: relative;
+  z-index: 1;
+  max-width: calc(var(--sheet-w) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-xl) var(--gutter) var(--space-3xl);
+}
+
+/* ---------- paper confetti scattered on the desk ---------- */
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  width: 10px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--color-confetti-1);
+  opacity: 0.85;
+  animation: twinkle 5.5s var(--ease-in-out) infinite;
+}
+
+.confetti i:nth-child(2n) { animation-duration: 7s; animation-delay: -2s; }
+.confetti i:nth-child(3n) { animation-duration: 4.2s; animation-delay: -1s; }
+.confetti i:nth-child(5n) { animation-duration: 8s; animation-delay: -4s; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.25; }
+}
+
+.confetti i:nth-child(4n + 2) { background: var(--color-confetti-2); }
+.confetti i:nth-child(4n + 3) { background: var(--color-confetti-3); }
+.confetti i:nth-child(4n + 4) { background: var(--color-confetti-4); }
+.confetti i:nth-child(3n) { width: 6px; height: 6px; border-radius: 50%; }
+
+.confetti i:nth-child(1)  { left: -14%; top: 120px; transform: rotate(24deg); }
+.confetti i:nth-child(2)  { left: -6%;  top: 260px; transform: rotate(-40deg); }
+.confetti i:nth-child(3)  { left: -18%; top: 410px; }
+.confetti i:nth-child(4)  { left: -9%;  top: 560px; transform: rotate(70deg); }
+.confetti i:nth-child(5)  { left: -15%; top: 720px; transform: rotate(-12deg); }
+.confetti i:nth-child(6)  { left: -4%;  top: 820px; }
+.confetti i:nth-child(7)  { right: -12%; top: 90px; transform: rotate(-30deg); }
+.confetti i:nth-child(8)  { right: -5%;  top: 220px; transform: rotate(50deg); }
+.confetti i:nth-child(9)  { right: -17%; top: 350px; }
+.confetti i:nth-child(10) { right: -8%;  top: 500px; transform: rotate(-65deg); }
+.confetti i:nth-child(11) { right: -14%; top: 650px; transform: rotate(15deg); }
+.confetti i:nth-child(12) { right: -6%;  top: 790px; }
+
+/* ---------- the sheet and its props ---------- */
+
+/* perspective for the cursor tilt; JS sets .tilt's transform */
+.tilt-stage { perspective: 1400px; }
+.tilt { transform-style: flat; }
+
+.sheet-wrap {
+  position: relative;
+  padding: var(--space-lg);
+  margin: calc(var(--space-lg) * -1);
+  transform: rotate(-0.6deg);
+}
+
+.sheet {
+  position: relative;
+  background-color: var(--color-paper-2);
+  background-image:
+    var(--grain),
+    linear-gradient(to right, transparent calc(var(--margin-x) - 1px), color-mix(in oklab, var(--color-margin) 70%, transparent) calc(var(--margin-x) - 1px), color-mix(in oklab, var(--color-margin) 70%, transparent) calc(var(--margin-x) + 0.5px), transparent calc(var(--margin-x) + 0.5px));
+  border-radius: 2px;
+  box-shadow: var(--shadow-night);
+  padding-bottom: calc(var(--line) * 3);
+  isolation: isolate;
+  overflow: clip;
+}
+
+/* spiral holes left where the page was torn out */
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: var(--space-lg);
+  right: var(--space-lg);
+  height: 10px;
+  background-image: radial-gradient(circle at 5px 5px, var(--color-paper) 0 4px, color-mix(in oklab, var(--color-ink) 14%, transparent) 4px 4.8px, transparent 5px);
+  background-size: 22px 10px;
+  /* only whole holes: spread them out evenly instead of cutting one off at the edge */
+  background-repeat: space no-repeat;
+}
+
+.tape {
+  position: absolute;
+  top: 4px;
+  width: 112px;
+  height: 32px;
+  z-index: var(--z-raised);
+  background-color: color-mix(in oklab, var(--color-tape) 72%, transparent);
+  background-image: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in oklab, var(--color-tape-stripe) 55%, transparent) 9px 15px);
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 18% 0, 82% 0, 88% 8%, 94% 0, 100% 10%, 100% 92%, 94% 100%, 88% 90%, 82% 100%, 18% 100%, 12% 92%, 6% 100%, 0 90%);
+}
+
+.tape-left { left: -12px; transform: rotate(-38deg); }
+.tape-right { right: -12px; transform: rotate(38deg); }
+
+.sticker {
+  position: absolute;
+  top: 54px;
+  right: 46px;
+  width: 50px;
+  height: 50px;
+  z-index: var(--z-raised);
+  transform: rotate(14deg);
+  filter: var(--shadow-sticker);
+}
+
+.foil-a { stop-color: var(--color-foil-a); }
+.foil-b { stop-color: var(--color-foil-b); }
+.foil-c { stop-color: var(--color-foil-c); }
+.sticker-shine { fill: none; stroke: var(--color-postage-edge); stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; }
+
+.postage {
+  position: absolute;
+  right: 44px;
+  bottom: 40px;
+  width: 84px;
+  padding: var(--space-xs);
+  z-index: var(--z-raised);
+  background-color: var(--color-postage-edge);
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--color-ink) 12%, var(--color-paper-2)) 2.4px, transparent 2.8px);
+  background-size: 9px 9px;
+  background-position: -4.5px -4.5px;
+  transform: rotate(5deg);
+  box-shadow: var(--shadow-prop);
+}
+
+.postage-inner {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3xs);
+  padding: var(--space-xs) var(--space-2xs) var(--space-2xs);
+  background-color: var(--color-postage);
+  color: var(--color-postage-ink);
+}
+
+.postage-art { width: 48px; height: 40px; }
+.postage-art path { fill: none; stroke: var(--color-postage-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.postage-year { font-family: var(--font-display); font-weight: 700; font-size: var(--text-md); line-height: 1; }
+
+/* ---------- title ---------- */
+
+.sheet-head {
+  /* at least three lines tall; a longer title grows it downward and pushes the list down */
+  min-height: calc(var(--line) * 3);
+  padding: var(--space-lg) var(--space-2xl) var(--space-sm) calc(var(--margin-x) + var(--space-md));
+  display: flex;
+  align-items: flex-end;
+}
+
+.title {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.5rem);
+  line-height: 1.05;
+  color: var(--color-ink);
+  letter-spacing: 0;
+}
+
+.title-text {
+  display: inline;
+  overflow-wrap: anywhere;
+  outline: none;
+  border-radius: 2px;
+  cursor: text;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.title-text:hover { background-color: color-mix(in oklab, var(--color-ink) 4%, transparent); }
+.title-text:focus-visible,
+.title-text:focus { background-color: color-mix(in oklab, var(--color-focus) 7%, transparent); }
+
+.title-swash {
+  position: absolute;
+  left: 0;
+  bottom: -10px;
+  width: 78%;
+  height: 12px;
+  overflow: visible;
+}
+
+.title-swash path {
+  fill: none;
+  stroke: var(--color-margin);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.title-play {
+  animation: title-in 900ms var(--ease-out) 150ms both;
+}
+
+@keyframes title-in {
+  from { clip-path: inset(-20% 100% -60% 0); opacity: 0.4; }
+  to { clip-path: inset(-20% -10% -60% 0); opacity: 1; }
+}
+
+/* ---------- ruled lines ---------- */
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: calc(var(--line) * 11);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--line) - 1px),
+    var(--color-rule) calc(var(--line) - 1px),
+    var(--color-rule) var(--line)
+  );
+}
+
+.goal,
+.add {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--margin-x) minmax(0, 1fr) var(--space-2xl);
+  align-items: start;
+}
+
+.goal-text,
+.add-input {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--goal-size);
+  line-height: var(--line);
+  color: var(--color-ink);
+  padding: var(--ink-drop) var(--space-md) 0 var(--space-md);
+  margin-bottom: calc(var(--ink-drop) * -1);
+  min-width: 0;
+  overflow-wrap: break-word;
+  outline: none;
+  border-radius: 2px;
+}
+
+.goal-text { position: relative; }
+
+.goal-text:has(:focus-visible),
+.add-input:focus-visible {
+  background-color: color-mix(in oklab, var(--color-focus) 4%, transparent);
+  outline: none;
+}
+
+.goal-text-inner {
+  outline: none;
+  white-space: pre-wrap;
+}
+
+.goal.is-done .goal-text { color: var(--color-ink-2); }
+
+.goal.is-new .goal-text { animation: ink-in 560ms var(--ease-out) both; }
+
+@keyframes ink-in {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  to { clip-path: inset(0 -10% 0 0); opacity: 1; }
+}
+
+.add-input {
+  display: block;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: calc(var(--line) + var(--ink-drop));
+  box-sizing: border-box;
+  resize: none;
+  overflow: hidden;
+}
+
+.add-input::placeholder { color: var(--color-muted); opacity: 0.65; }
+
+/* ---------- strike-through overlay ---------- */
+
+.strike {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.strike path,
+.check path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.strike path { stroke-width: 2.4; }
+
+.draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--draw-dur, 420ms) var(--ease-in-out) forwards;
+  animation-delay: var(--draw-delay, 0ms);
+}
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- checkbox in the margin ---------- */
+
+.check {
+  justify-self: end;
+  margin-right: var(--space-sm);
+  margin-top: var(--space-xs);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+  position: relative;
+}
+
+.check::after { content: ""; position: absolute; inset: -9px; }
+.check svg { width: 100%; height: 100%; overflow: visible; transition: transform var(--dur-micro) var(--ease-out); }
+.check .ring { stroke-width: 1.6; opacity: 0.55; transition: opacity var(--dur-micro) var(--ease-out); }
+.check .tick { stroke-width: 2.6; }
+.check:hover .ring { opacity: 1; }
+.check:active svg { transform: scale(0.9); }
+.check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ---------- delete ---------- */
+
+.remove {
+  align-self: start;
+  margin-top: var(--space-xs);
+  justify-self: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-out);
+  display: grid;
+  place-items: center;
+}
+
+.remove svg { width: 12px; height: 12px; }
+.remove path { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.goal:hover .remove,
+.goal:focus-within .remove,
+.remove:focus-visible { opacity: 1; }
+.remove:hover { color: var(--color-stamp); }
+.remove:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; }
+
+@media (hover: none) { .remove { opacity: 0.6; } }
+
+/* ---------- the Done stamp ---------- */
+
+.stamp {
+  position: absolute;
+  top: calc(var(--line) * 3.4);
+  right: var(--space-2xl);
+  z-index: var(--z-raised);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--color-stamp);
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  padding: var(--space-2xs) var(--space-sm) 0;
+  transform: rotate(-11deg);
+  opacity: 0.82;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.stamp.is-landing { animation: stamp 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+
+@keyframes stamp {
+  0% { transform: rotate(-11deg) scale(2.2); opacity: 0; }
+  60% { transform: rotate(-11deg) scale(0.94); opacity: 0.9; }
+  100% { transform: rotate(-11deg) scale(1); opacity: 0.82; }
+}
+
+/* ---------- handwritten caption under the page ---------- */
+
+.caption {
+  margin-top: var(--space-xl);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  text-align: center;
+}
+
+.caption-line,
+.caption-link {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-xl);
+  line-height: 1.4;
+  color: var(--color-caption);
+}
+
+.caption-link {
+  border: 0;
+  background: transparent;
+  padding: var(--space-2xs) var(--space-xs);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  border-radius: 4px;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.caption-link:hover { color: var(--color-paper-2); text-decoration-thickness: 2px; }
+.caption-link:active { transform: translateY(1px); }
+.caption-link:focus-visible { outline: 2px solid var(--color-lamp); outline-offset: 2px; }
+.caption-link:disabled { color: var(--color-caption-2); text-decoration-style: dotted; cursor: progress; }
+.caption-error { font-size: var(--text-sm); color: var(--color-error); }
+
+/* the desktop offer: the one bright thing under the page */
+.offer {
+  margin-top: var(--space-lg);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+}
+
+.offer-btn {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-gold);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 60%, transparent), 0 8px 28px -6px color-mix(in oklab, var(--color-gold) 55%, transparent);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+
+.offer-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.offer-btn:hover {
+  background-color: var(--color-lamp);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-lamp) 60%, transparent), 0 10px 34px -6px color-mix(in oklab, var(--color-gold) 70%, transparent);
+}
+.offer-btn:active { transform: translateY(1px) scale(0.99); }
+.offer-btn:focus-visible { outline: 2px solid var(--color-lamp); outline-offset: 3px; }
+
+.offer-note {
+  max-width: 38ch;
+  font-size: var(--text-sm);
+  color: var(--color-caption-2);
+}
+
+/* ---------- undo toast ---------- */
+
+.btn {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  min-height: 32px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* undo: a torn scrap of the same notebook paper, taped down at the bottom of the screen */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-lg);
+  z-index: var(--z-toast);
+  transform: translateX(-50%) rotate(-1.2deg);
+  filter: var(--shadow-slip);
+  max-width: calc(100vw - 2 * var(--space-md));
+  animation: toast-in var(--dur-long) var(--ease-out) both;
+}
+
+.toast-slip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-lg);
+  background-color: var(--color-paper-2);
+  background-image:
+    var(--grain),
+    linear-gradient(to bottom, transparent calc(100% - 9px), var(--color-rule) calc(100% - 9px), var(--color-rule) calc(100% - 8px), transparent calc(100% - 8px));
+  clip-path: polygon(0.0% 1.5%, 4.2% 3.0%, 8.3% 4.0%, 12.5% 2.5%, 16.7% 0.0%, 20.8% 0.0%, 25.0% 0.5%, 29.2% 0.0%, 33.3% 1.5%, 37.5% 0.5%, 41.7% 0.0%, 45.8% 0.5%, 50.0% 3.0%, 54.2% 0.0%, 58.3% 0.0%, 62.5% 4.0%, 66.7% 4.0%, 70.8% 0.0%, 75.0% 3.0%, 79.2% 0.0%, 83.3% 0.5%, 87.5% 4.0%, 91.7% 0.0%, 95.8% 0.5%, 100.0% 0.0%, 100.0% 97.0%, 95.8% 97.5%, 91.7% 97.5%, 87.5% 99.5%, 83.3% 100.0%, 79.2% 99.5%, 75.0% 99.5%, 70.8% 96.0%, 66.7% 100.0%, 62.5% 97.0%, 58.3% 100.0%, 54.2% 99.5%, 50.0% 97.0%, 45.8% 98.5%, 41.7% 96.0%, 37.5% 97.0%, 33.3% 99.5%, 29.2% 100.0%, 25.0% 99.5%, 20.8% 98.5%, 16.7% 99.5%, 12.5% 97.5%, 8.3% 97.0%, 4.2% 100.0%, 0.0% 99.5%);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.2;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.toast-what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-what s {
+  text-decoration-color: color-mix(in oklab, var(--color-ink) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+}
+
+/* a little strip of tape holding the scrap down */
+.toast::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 54px;
+  height: 18px;
+  z-index: var(--z-raised);
+  transform: translateX(-50%) rotate(3deg);
+  background-color: color-mix(in oklab, var(--color-tape) 72%, transparent);
+  background-image: repeating-linear-gradient(90deg, transparent 0 7px, color-mix(in oklab, var(--color-tape-stripe) 55%, transparent) 7px 12px);
+}
+
+.toast-undo {
+  flex: none;
+  padding: 0 var(--space-3xs);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-stamp);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.toast-undo:hover { color: var(--color-ink); text-decoration-thickness: 2.5px; }
+.toast-undo:active { transform: translateY(1px); }
+.toast-undo:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 2px; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 14px) rotate(-4deg); }
+  to { opacity: 1; transform: translateX(-50%) rotate(-1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+
+/* ---------- the installed desktop app: just the page, note-sized ---------- */
+
+.drag-bar { display: none; }
+
+@media (display-mode: window-controls-overlay) {
+  /* the page draws into the title bar; this strip keeps the window draggable */
+  .drag-bar {
+    display: block;
+    position: fixed;
+    top: env(titlebar-area-y, 0);
+    left: env(titlebar-area-x, 0);
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 32px);
+    z-index: var(--z-sticky);
+    app-region: drag;
+    -webkit-app-region: drag;
+  }
+}
+
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
+  .clock,
+  .confetti,
+  .night-light { display: none; }
+
+  .desk {
+    padding: calc(env(titlebar-area-height, 0px) + var(--space-xs)) var(--space-xs) var(--space-lg);
+  }
+
+  .sheet-wrap { margin: 0; }
+
+  .caption { margin-top: var(--space-md); }
+  .caption-line,
+  .caption-link { font-size: var(--text-lg); }
+}
+
+/* ---------- the floating desktop app (Electron): only the paper, over your wallpaper ---------- */
+
+
+.is-desktop,
+.is-desktop body {
+  background: transparent;
+}
+
+.is-desktop body {
+  min-height: 0;
+  height: 100dvh;
+  overflow: clip;
+}
+
+.is-desktop .clock,
+.is-desktop .confetti,
+.is-desktop .night-light,
+.is-desktop .caption,
+.is-desktop .sheet-shade,
+.is-desktop .drag-bar { display: none; }
+
+/* a smaller, note-sized page: tighter lines, smaller handwriting and props */
+html.is-desktop {
+  --line: 28px;
+  --margin-x: 40px;
+  --goal-size: 1.02rem;
+  --ink-drop: 5px;
+}
+
+.is-desktop .title { font-size: 1.3rem; }
+.is-desktop .sheet-head { padding-left: calc(var(--margin-x) + var(--space-sm)); padding-right: calc(var(--space-xl) + var(--space-xs)); }
+.is-desktop .goal,
+.is-desktop .add { grid-template-columns: var(--margin-x) minmax(0, 1fr) var(--space-lg); }
+.is-desktop .check { width: 18px; height: 18px; margin-top: var(--space-2xs); margin-right: var(--space-xs); }
+.is-desktop .remove { width: 20px; height: 20px; margin-top: var(--space-2xs); }
+.is-desktop .sheet::before { top: 7px; left: var(--space-xl); right: var(--space-xl); background-size: 18px 10px; }
+.is-desktop .tape { top: 15px; width: 60px; height: 18px; }
+.is-desktop .tape-left { left: -4px; }
+.is-desktop .tape-right { right: -4px; }
+.is-desktop .sticker { width: 30px; height: 30px; top: 50px; right: 34px; }
+.is-desktop .postage { width: 48px; right: 12px; bottom: 14px; padding: var(--space-2xs); }
+.is-desktop .postage-art { width: 26px; height: 22px; }
+.is-desktop .postage-year { font-size: var(--text-xs); }
+.is-desktop .stamp { font-size: 1.15rem; right: var(--space-lg); bottom: calc(var(--line) * 2.6); }
+.is-desktop .toast { bottom: var(--space-md); }
+.is-desktop .toast-slip { font-size: var(--text-md); padding: var(--space-xs) var(--space-md); gap: var(--space-sm); }
+
+/* the paper fills the window; the list scrolls inside it */
+.is-desktop .desk {
+  max-width: none;
+  height: 100dvh;
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.is-desktop .tilt-stage,
+.is-desktop .tilt,
+.is-desktop .sheet-wrap,
+.is-desktop .sheet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.is-desktop .sheet { box-shadow: var(--shadow-desktop); }
+.is-desktop .sheet::before {
+  background-image: radial-gradient(circle at 5px 5px, var(--color-hole) 0 4px, color-mix(in oklab, var(--color-ink) 14%, transparent) 4px 4.8px, transparent 5px);
+}
+
+.is-desktop .sheet-head { flex: none; }
+
+.is-desktop .lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-attachment: local;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+/* drag the note around by its top edge or its tape */
+.is-desktop .sheet-head,
+.is-desktop .sheet::before,
+.is-desktop .tape {
+  app-region: drag;
+  -webkit-app-region: drag;
+}
+
+.is-desktop .title-text {
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
+/* close button: tucked in the top-left margin under the holes; it appears when the
+   pointer is over the page or the button itself */
+.desk-close { display: none; }
+
+.is-desktop .desk-close {
+  position: absolute;
+  top: calc(var(--space-lg) + 30px);
+  left: calc(var(--space-lg) + var(--space-xs));
+  z-index: var(--z-dropdown);
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  opacity: 0;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+  transition: opacity var(--dur-short) var(--ease-out), color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.is-desktop .sheet:hover ~ .desk-close,
+.is-desktop .desk-close:hover,
+.is-desktop .desk-close:focus-visible { opacity: 1; }
+
+.is-desktop .desk-close svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.is-desktop .desk-close:hover { color: var(--color-stamp); background-color: color-mix(in oklab, var(--color-ink) 7%, transparent); }
+.is-desktop .desk-close:active { transform: scale(0.9); }
+.is-desktop .desk-close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* capture mode for the picture: hide controls that are not ink */
+.sheet-wrap.is-capturing .remove,
+.sheet-wrap.is-capturing .add { display: none; }
+
+@media (max-width: 52rem) {
+  .confetti { display: none; }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --margin-x: 52px;
+    --line: 36px;
+    --goal-size: 1.3rem;
+  }
+  .desk { padding-top: var(--space-xl); }
+  .sheet-head { padding-right: var(--space-xl); }
+  .goal, .add { grid-template-columns: var(--margin-x) minmax(0, 1fr) var(--space-xl); }
+  .sticker { width: 40px; height: 40px; top: 40px; right: 18px; }
+  .postage { right: 22px; bottom: 26px; width: 70px; }
+  .stamp { font-size: 1.6rem; top: auto; bottom: calc(var(--line) * 3.4); right: var(--space-xl); }
+  .tape { width: 84px; height: 26px; }
+  .flip { width: 24px; height: 34px; font-size: 1.1rem; }
+  .clock { gap: var(--space-2xs); margin-bottom: var(--space-lg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw path { stroke-dashoffset: 0; animation: none; }
+  .goal.is-new .goal-text,
+  .title-play,
+  .flip-face,
+  .confetti i,
+  .stamp.is-landing,
+  .toast { animation: none; }
+}
