@@ -131,7 +131,7 @@ if (Test-Path $spots) {
     Start-Sleep -Milliseconds 1200
     Shot "4-right-click-$place.png"
     $after = if (Test-Path $menuLog) { @(Get-Content $menuLog).Count } else { 0 }
-    Check ($after -gt $before) "right-click on the $place opens the note's menu"
+    Check ($after -eq $before + 1) "right-click on the $place opens the note's menu once"
     [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
     Start-Sleep -Milliseconds 600
   }

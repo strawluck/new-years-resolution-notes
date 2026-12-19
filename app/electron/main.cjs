@@ -155,11 +155,9 @@ function createWindow() {
   // right-click menu
   win.webContents.on("context-menu", (_e, params) => showMenu(params, "page"));
   // On Windows, right-clicking the parts you drag the note by (the title strip, the holes,
-  // the tape) opens the system's Move/Size/Close menu instead; show ours there too
-  win.on("system-context-menu", (e) => {
-    e.preventDefault();
-    showMenu(undefined, "drag area");
-  });
+  // the tape) would also open the system's Move/Size/Close menu. The page already shows
+  // ours there, so just keep the system one away.
+  win.on("system-context-menu", (e) => e.preventDefault());
 
   // pictures go straight to Downloads and show up in Finder or File Explorer
   win.webContents.session.on("will-download", (_e, item) => {
