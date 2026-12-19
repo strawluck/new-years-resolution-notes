@@ -122,12 +122,20 @@ if (Test-Path $spots) {
   Start-Sleep -Seconds 2
   Shot "3-typed.png"
 
-  # right-click the tape, which is a drag handle: it should show the note's own menu
-  Click $at.tape[0] $at.tape[1] -Right
-  Start-Sleep -Seconds 1
-  Shot "4-right-click.png"
-  [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
-  Start-Sleep -Milliseconds 500
+  # right-click spots you drag the note by, then the paper: each should show the note's own menu
+  $menuLog = "$spots.menu.txt"
+  $places = [ordered]@{ "tape" = $at.tape; "header" = $at.head; "paper" = @($at.add[0], ($at.add[1] + 90)) }
+  foreach ($place in $places.Keys) {
+    $before = if (Test-Path $menuLog) { @(Get-Content $menuLog).Count } else { 0 }
+    Click $places[$place][0] $places[$place][1] -Right
+    Start-Sleep -Milliseconds 1200
+    Shot "4-right-click-$place.png"
+    $after = if (Test-Path $menuLog) { @(Get-Content $menuLog).Count } else { 0 }
+    Check ($after -gt $before) "right-click on the $place opens the note's menu"
+    [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+    Start-Sleep -Milliseconds 600
+  }
+  if (Test-Path $menuLog) { Copy-Item $menuLog (Join-Path $out "menu-log.txt") }
 
   # the × shows when the mouse is over it, and a real click quits the note
   MoveTo $at.close[0] $at.close[1]

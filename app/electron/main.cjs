@@ -112,15 +112,17 @@ function createWindow() {
         // screen spots of the ×, the tape (a drag handle) and the add line, for tests that use a real mouse
         const rects = JSON.parse(
           await win.webContents.executeJavaScript(
-            'JSON.stringify([".desk-close", ".tape-left", ".add-input"].map((s) => document.querySelector(s).getBoundingClientRect()))'
+            'JSON.stringify([".desk-close", ".tape-left", ".add-input", ".sheet-head"].map((s) => document.querySelector(s).getBoundingClientRect()))'
           )
         );
         const w = win.getBounds();
-        const [close, tape, add] = rects.map((b) => [Math.round(w.x + b.x + b.width / 2), Math.round(w.y + b.y + b.height / 2)]);
+        const mid = (b) => [Math.round(w.x + b.x + b.width / 2), Math.round(w.y + b.y + b.height / 2)];
+        const [close, tape, add] = rects.map(mid);
+        const head = [Math.round(w.x + rects[3].x + rects[3].width - 14), Math.round(w.y + rects[3].y + rects[3].height - 8)]; // header corner, a drag area
         console.log(`CLOSE_AT ${close[0]} ${close[1]}`);
         // a file path instead of "1" writes them there (Windows apps have no console to print to)
         if (process.env.RESOLUTION_PRINT_CLOSE !== "1")
-          fs.writeFileSync(process.env.RESOLUTION_PRINT_CLOSE, JSON.stringify({ close, tape, add }));
+          fs.writeFileSync(process.env.RESOLUTION_PRINT_CLOSE, JSON.stringify({ close, tape, add, head }));
       }, 1500);
     }
     if (SNAP) {
@@ -151,12 +153,12 @@ function createWindow() {
   });
 
   // right-click menu
-  win.webContents.on("context-menu", (_e, params) => showMenu(params));
+  win.webContents.on("context-menu", (_e, params) => showMenu(params, "page"));
   // On Windows, right-clicking the parts you drag the note by (the title strip, the holes,
   // the tape) opens the system's Move/Size/Close menu instead; show ours there too
   win.on("system-context-menu", (e) => {
     e.preventDefault();
-    showMenu();
+    showMenu(undefined, "drag area");
   });
 
   // pictures go straight to Downloads and show up in Finder or File Explorer
@@ -169,8 +171,10 @@ function createWindow() {
   });
 }
 
-function showMenu(params = { isEditable: false, dictionarySuggestions: [] }) {
+function showMenu(params = { isEditable: false, dictionarySuggestions: [] }, from = "") {
   if (!win) return;
+  const log = process.env.RESOLUTION_PRINT_CLOSE;
+  if (log && log !== "1") fs.appendFileSync(`${log}.menu.txt`, `menu opened from the ${from}\n`);
   const editing = params.isEditable
     ? [
         ...params.dictionarySuggestions.slice(0, 3).map((word) => ({
