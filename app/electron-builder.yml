@@ -1,0 +1,25 @@
+# The Windows installer. Run with: npm run desktop:build:win
+# (it needs Windows; the GitHub workflow in .github/workflows/windows.yml builds it there)
+# The Mac app is still built by electron/package.mjs.
+appId: local.resolution.note
+productName: My New Year's Resolution
+directories:
+  output: release/win
+files:
+  - electron/**
+  - dist/**
+  - "!dist/download/**"
+  - package.json
+win:
+  target: nsis
+  icon: build/icon-1024.png
+nsis:
+  # one click, installs just for this user (no admin prompt), then opens the note
+  oneClick: true
+  perMachine: false
+  runAfterFinish: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: My New Year's Resolution
+  uninstallDisplayName: My New Year's Resolution
+  artifactName: My-New-Years-Resolution-Setup.exe

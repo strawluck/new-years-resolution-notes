@@ -6,7 +6,10 @@ A little notebook page that floats on your desktop all year. Write your resoluti
 
 Coming soon on the [Releases](../../releases) page: a Mac version first (Apple chips, M1 or newer), with Windows on the way.
 
-The app isn't signed by Apple yet, so the first time you open it macOS will say it can't verify the developer. Go to System Settings → Privacy & Security and click **Open Anyway**.
+The app isn't signed yet, so the first time you open it:
+
+- **Mac:** macOS says it can't verify the developer. Go to System Settings → Privacy & Security and click **Open Anyway**.
+- **Windows:** a blue "Windows protected your PC" box appears. Click **More info**, then **Run anyway**.
 
 ## What it does
 
@@ -23,9 +26,10 @@ Everything stays on your computer. Nothing is sent anywhere.
 ```bash
 cd app
 npm install
-npm run dev            # the web page at http://localhost:5173
-npm run desktop        # the floating desktop note
-npm run desktop:build  # build the Mac app and .dmg into app/release
+npm run dev                # the web page at http://localhost:5173
+npm run desktop            # the floating desktop note
+npm run desktop:build      # build the Mac app and .dmg into app/release
+npm run desktop:build:win  # build the Windows installer (on Windows)
 ```
 
 Built with React, Vite and Electron.

@@ -8,6 +8,11 @@ const { pathToFileURL } = require("node:url");
 const DIST = path.join(__dirname, "..", "dist");
 const STATE_FILE = () => path.join(app.getPath("userData"), "window.json");
 const DEFAULT_SIZE = { width: 330, height: 460 };
+const IS_MAC = process.platform === "darwin";
+const IS_WINDOWS = process.platform === "win32";
+
+// Windows groups taskbar buttons and "open when I log in" by this id; it matches the installer's
+if (IS_WINDOWS) app.setAppUserModelId("local.resolution.note");
 
 // serve the built site from app://page/ so its "/assets/..." paths work and the list
 // is saved under one steady address
@@ -66,7 +71,8 @@ function setPinned(pinned) {
   saveState({ pinned });
   if (!win) return;
   win.setAlwaysOnTop(pinned, "floating");
-  win.setVisibleOnAllWorkspaces(pinned, { visibleOnFullScreen: false });
+  // Mac only: Windows has no per-desktop setting to change here
+  if (IS_MAC) win.setVisibleOnAllWorkspaces(pinned, { visibleOnFullScreen: false });
   win.webContents.send("pinned", pinned);
 }
 
@@ -103,12 +109,18 @@ function createWindow() {
         await win.webContents.executeJavaScript(
           'document.addEventListener("pointerdown", (e) => console.log("down", e.target.closest("button")?.className || e.target.className), true); 0'
         );
-        const r = await win.webContents.executeJavaScript(
-          'JSON.stringify(document.querySelector(".desk-close").getBoundingClientRect())'
+        // screen spots of the ×, the tape (a drag handle) and the add line, for tests that use a real mouse
+        const rects = JSON.parse(
+          await win.webContents.executeJavaScript(
+            'JSON.stringify([".desk-close", ".tape-left", ".add-input"].map((s) => document.querySelector(s).getBoundingClientRect()))'
+          )
         );
-        const b = JSON.parse(r);
         const w = win.getBounds();
-        console.log(`CLOSE_AT ${Math.round(w.x + b.x + b.width / 2)} ${Math.round(w.y + b.y + b.height / 2)}`);
+        const [close, tape, add] = rects.map((b) => [Math.round(w.x + b.x + b.width / 2), Math.round(w.y + b.y + b.height / 2)]);
+        console.log(`CLOSE_AT ${close[0]} ${close[1]}`);
+        // a file path instead of "1" writes them there (Windows apps have no console to print to)
+        if (process.env.RESOLUTION_PRINT_CLOSE !== "1")
+          fs.writeFileSync(process.env.RESOLUTION_PRINT_CLOSE, JSON.stringify({ close, tape, add }));
       }, 1500);
     }
     if (SNAP) {
@@ -139,39 +151,15 @@ function createWindow() {
   });
 
   // right-click menu
-  win.webContents.on("context-menu", (_e, params) => {
-    const editing = params.isEditable
-      ? [
-          ...params.dictionarySuggestions.slice(0, 3).map((word) => ({
-            label: word,
-            click: () => win.webContents.replaceMisspelling(word),
-          })),
-          ...(params.dictionarySuggestions.length ? [{ type: "separator" }] : []),
-          { role: "cut" },
-          { role: "copy" },
-          { role: "paste" },
-          { type: "separator" },
-        ]
-      : [];
-    Menu.buildFromTemplate([
-      ...editing,
-      { label: "Keep on top", type: "checkbox", checked: Boolean(state.pinned), click: (i) => setPinned(i.checked) },
-      {
-        label: "Open when I log in",
-        type: "checkbox",
-        checked: app.getLoginItemSettings().openAtLogin,
-        enabled: app.isPackaged,
-        click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }),
-      },
-      { label: "Save as a picture", click: () => win.webContents.send("save-picture") },
-      { type: "separator" },
-      { label: "Reset size and spot", click: () => win.setBounds({ ...startBoundsDefault() }) },
-      { type: "separator" },
-      { role: "quit", label: "Quit" },
-    ]).popup({ window: win });
+  win.webContents.on("context-menu", (_e, params) => showMenu(params));
+  // On Windows, right-clicking the parts you drag the note by (the title strip, the holes,
+  // the tape) opens the system's Move/Size/Close menu instead; show ours there too
+  win.on("system-context-menu", (e) => {
+    e.preventDefault();
+    showMenu();
   });
 
-  // pictures go straight to Downloads and show up in Finder
+  // pictures go straight to Downloads and show up in Finder or File Explorer
   win.webContents.session.on("will-download", (_e, item) => {
     const target = path.join(app.getPath("downloads"), item.getFilename());
     item.setSavePath(target);
@@ -179,6 +167,39 @@ function createWindow() {
       if (result === "completed") shell.showItemInFolder(target);
     });
   });
+}
+
+function showMenu(params = { isEditable: false, dictionarySuggestions: [] }) {
+  if (!win) return;
+  const editing = params.isEditable
+    ? [
+        ...params.dictionarySuggestions.slice(0, 3).map((word) => ({
+          label: word,
+          click: () => win.webContents.replaceMisspelling(word),
+        })),
+        ...(params.dictionarySuggestions.length ? [{ type: "separator" }] : []),
+        { role: "cut" },
+        { role: "copy" },
+        { role: "paste" },
+        { type: "separator" },
+      ]
+    : [];
+  Menu.buildFromTemplate([
+    ...editing,
+    { label: "Keep on top", type: "checkbox", checked: Boolean(state.pinned), click: (i) => setPinned(i.checked) },
+    {
+      label: "Open when I log in",
+      type: "checkbox",
+      checked: app.getLoginItemSettings().openAtLogin,
+      enabled: app.isPackaged,
+      click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }),
+    },
+    { label: "Save as a picture", click: () => win.webContents.send("save-picture") },
+    { type: "separator" },
+    { label: "Reset size and spot", click: () => win.setBounds({ ...startBoundsDefault() }) },
+    { type: "separator" },
+    { role: "quit", label: "Quit" },
+  ]).popup({ window: win });
 }
 
 function startBoundsDefault() {

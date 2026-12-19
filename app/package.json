@@ -1,32 +1,34 @@
 {
-  "name": "app",
+  "name": "new-years-resolution-notes",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "A little notebook page that floats on your desktop all year.",
+  "author": "strawluck",
   "type": "module",
+  "main": "electron/main.cjs",
+  "productName": "My New Year's Resolution",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "desktop": "vite build && electron .",
-    "desktop:build": "vite build && node electron/package.mjs"
-  },
-  "dependencies": {
-    "@fontsource/instrument-sans": "^5.3.1",
-    "@fontsource/kalam": "^5.3.1",
-    "html-to-image": "^1.11.13",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "desktop:build": "vite build && node electron/package.mjs",
+    "desktop:build:win": "vite build && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "html-to-image": "^1.11.13",
     "oxlint": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "vite": "^8.4.3"
-  },
-  "main": "electron/main.cjs",
-  "productName": "My New Year's Resolution"
+  }
 }
