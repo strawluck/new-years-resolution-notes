@@ -4,7 +4,7 @@
 $ErrorActionPreference = "Stop"
 $out = Join-Path $env:GITHUB_WORKSPACE "windows-check"
 New-Item -ItemType Directory -Force $out | Out-Null
-$data = Join-Path $out "note-data"
+$data = Join-Path $env:RUNNER_TEMP "note-data" # outside the results, which are zipped while it may be in use
 $failures = @()
 function Note($msg) { Write-Host $msg; Add-Content (Join-Path $out "results.txt") $msg }
 function Check($ok, $msg) {
@@ -26,7 +26,7 @@ function Shot($name) {
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size, [System.Drawing.CopyPixelOperation]"SourceCopy, CaptureBlt")
+  $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size, [System.Drawing.CopyPixelOperation]::SourceCopy)
   $bmp.Save((Join-Path $out $name))
   $g.Dispose(); $bmp.Dispose()
 }
@@ -95,6 +95,8 @@ $addTwo = @"
 $first = Snap "1-scripted.png" $addTwo $readGoals
 Check ($first.Count -eq 2 -and $first[0].done) "added two goals and checked one off ($(($first | ForEach-Object text) -join ', '))"
 
+$note = $null; $pad = $null
+try {
 # 3. The real desktop: a full Notepad behind the note, then a real mouse and keyboard
 $text = Join-Path $out "behind.txt"
 Set-Content $text ((1..40 | ForEach-Object { "This is Notepad, behind the note. Line $_ of text to show the note floats on top." }) -join "`r`n")
@@ -134,7 +136,9 @@ if (Test-Path $spots) {
   Click $at.close[0] $at.close[1]
   Check ($note.WaitForExit(10000)) "a real click on the x closes the note"
 }
-if (-not $note.HasExited) { $note.Kill() }
+} finally {
+  if ($note -and -not $note.HasExited) { $note.Kill() }
+}
 
 # 4. Reopen: everything typed should still be there
 $after = Snap "6-reopened.png" "0" $readGoals
@@ -142,6 +146,7 @@ $texts = @($after | ForEach-Object text)
 Check ($texts -contains "Learn to cook") "the goal typed with the keyboard was saved ($($texts -join ', '))"
 Check ($texts.Count -eq 3) "all three goals came back after reopening"
 
-Stop-Process -Id $pad.Id -ErrorAction SilentlyContinue
+Get-Process | Where-Object { $_.Path -like "*Programs*new-years*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+if ($pad) { Stop-Process -Id $pad.Id -ErrorAction SilentlyContinue }
 if ($failures.Count) { throw "$($failures.Count) check(s) failed: $($failures -join '; ')" }
 Note "All checks passed."
