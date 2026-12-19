@@ -4,7 +4,10 @@ A little notebook page that floats on your desktop all year. Write your resoluti
 
 ## Download
 
-Coming soon on the [Releases](../../releases) page: a Mac version first (Apple chips, M1 or newer), with Windows on the way.
+- **Mac** (Apple chips, M1 or newer): [Download for Mac](https://github.com/strawluck/new-years-resolution-notes/releases/latest/download/My-New-Years-Resolution.dmg). Open it and drag the note into Applications.
+- **Windows** (10 or 11): [Download for Windows](https://github.com/strawluck/new-years-resolution-notes/releases/latest/download/My-New-Years-Resolution-Setup.exe). Run it and the note opens on your desktop.
+
+Every version is on the [Releases](https://github.com/strawluck/new-years-resolution-notes/releases) page.
 
 The app isn't signed yet, so the first time you open it:
 
